@@ -1,0 +1,21 @@
+{
+  "note": "Invented workload: a help assistant. Replace every number with your own. 'points_lost' is how many percentage points fewer tasks are solved, and only an eval on your own work can tell you that.",
+  "requests": 300000,
+  "fixed_tokens": 6000,
+  "variable_tokens": 1500,
+  "output_tokens": 500,
+  "model": "Claude Opus 5.6",
+  "solved": 0.90,
+  "cost_of_a_failure": 1.00,
+  "methods": {
+    "1": {"fixed_tokens": 4500, "variable_tokens": 1000, "points_lost": 0},
+    "2": {"output_tokens": 300, "points_lost": 0},
+    "3": {"hit_rate": 0.90, "points_lost": 0},
+    "4": {"hit_rate": 0.20, "wrong_hits": 0.03},
+    "5": {"model": "Claude Sonnet 5.6", "points_lost": 3},
+    "6": {"easy_share": 0.60, "easy_model": "Claude Haiku 5.5", "router_model": "Claude Haiku 5.5", "router_tokens": 1500, "points_lost": 1},
+    "7": {"share_that_can_wait": 0.25, "points_lost": 0},
+    "8": {"share": 0.30, "training_and_labels": 3000, "months": 12, "hosting_per_month": 2190, "points_lost": 0},
+    "9": {"servers_per_month": 4380, "people_per_month": 3200, "points_lost": 4}
+  }
+}

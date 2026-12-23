@@ -1,0 +1,1772 @@
+[
+ {
+  "name": "Shorter prompts",
+  "where": "Use fewer tokens",
+  "tag": "Send only what changes the answer",
+  "title": "Shorter prompts help until you cut a needed fact",
+  "lead": "You pay for every word you send, on every request. Old instructions, unused tools and whole documents add up, and most of them never change the answer.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Everything you could send"
+   ],
+   [
+    141,
+    0,
+    110,
+    50,
+    "p",
+    "Keep what matters"
+   ],
+   [
+    282,
+    0,
+    110,
+    50,
+    "r",
+    "Shorter prompt"
+   ],
+   [
+    423,
+    0,
+    110,
+    50,
+    "m",
+    "AI model"
+   ],
+   [
+    564,
+    0,
+    110,
+    50,
+    "a",
+    "Answer"
+   ],
+   [
+    141,
+    98,
+    251,
+    50,
+    "d",
+    "Cut too far, and a fact the model needs is gone"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     141,
+     25
+    ]
+   ],
+   [
+    [
+     251,
+     25
+    ],
+    [
+     282,
+     25
+    ]
+   ],
+   [
+    [
+     392,
+     25
+    ],
+    [
+     423,
+     25
+    ]
+   ],
+   [
+    [
+     533,
+     25
+    ],
+    [
+     564,
+     25
+    ]
+   ],
+   [
+    [
+     196,
+     50
+    ],
+    [
+     196,
+     98
+    ]
+   ]
+  ],
+  "labels": [],
+  "how": [
+   "Log a few real requests and mark which parts the answer used.",
+   "Remove one block at a time: old rules, unused tools, repeated examples, long documents.",
+   "Run your evals after each cut, and put a block back if the score falls."
+  ],
+  "code": [
+   "for block in prompt_blocks:",
+   "    trimmed = without(prompt, block)",
+   "    if score(trimmed, eval_set) >= score(prompt, eval_set) - 0.5:  # points",
+   "        prompt = trimmed                 # it was not earning its place"
+  ],
+  "chart": {
+   "title": "Tasks solved as the examples in a prompt are compressed",
+   "labels": [
+    "Full prompt",
+    "5 or 3 times shorter",
+    "14 or 5 times shorter",
+    "20 or 7 times shorter"
+   ],
+   "series": [
+    "School math",
+    "Mixed reasoning"
+   ],
+   "values": [
+    [
+     78.9,
+     79.1,
+     77.4,
+     77.3
+    ],
+    [
+     70.1,
+     70.1,
+     61.6,
+     56.9
+    ]
+   ],
+   "unit": "%",
+   "max": 105,
+   "hi": []
+  },
+  "chartsrc": "Source: Jiang and others, LLMLingua, 2023.{1} Authors testing their own tool, with a 2023 model. The first number is the math test, the second the reasoning test.",
+  "evidence": "The same tool did no harm on one test and clear harm on the other. How far you can cut depends on the task, so measure it on yours.",
+  "stat": "70% → 57%",
+  "statText": "Reasoning tasks solved, once the prompt was cut to a seventh. Math barely moved.",
+  "short": "Jiang and others, 2023. Authors testing their own tool, with a 2023 model.",
+  "use": [
+   "The prompt has grown for months",
+   "You attach whole documents or many tools",
+   "You have evals that would notice a loss"
+  ],
+  "avoid": [
+   "Nobody knows which rules still matter",
+   "The long part is already cached cheaply",
+   "You cannot measure the effect"
+  ],
+  "fail": [
+   [
+    "Rare cases break, common ones do not",
+    "Keep a few rare cases in the eval set before you cut"
+   ],
+   [
+    "A changed prompt breaks the cache",
+    "Trim first, then set up caching (3)"
+   ],
+   [
+    "The prompt slowly grows back",
+    "Set a token limit, and check it on every change"
+   ]
+  ],
+  "calls": "Low to medium",
+  "speed": "Days",
+  "index": "Medium",
+  "best": "Long prompts nobody has cleaned up",
+  "weak": "Can remove something you need",
+  "notes": "Start by reading what you send. Many prompts carry rules for problems that no longer exist. In the LLMLingua study, a compressed prompt kept its math score even at a twentieth of the length, but the mixed reasoning score fell from 70 to 57 percent at a seventh. The lesson is not a safe ratio. It is that you have to measure on your own task.",
+  "n": 1,
+  "h": 150
+ },
+ {
+  "name": "Shorter answers",
+  "where": "Use fewer tokens",
+  "tag": "Ask for the answer you will read",
+  "title": "Shorter answers cut the most expensive tokens",
+  "lead": "On the price lists used here, a token the model writes costs five times as much as one it reads. Long answers, and long reasoning before them, are often where the money goes.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Question"
+   ],
+   [
+    141,
+    0,
+    110,
+    50,
+    "p",
+    "“Answer in two sentences”"
+   ],
+   [
+    282,
+    0,
+    110,
+    50,
+    "m",
+    "AI model"
+   ],
+   [
+    423,
+    0,
+    110,
+    50,
+    "r",
+    "Short answer"
+   ],
+   [
+    564,
+    0,
+    110,
+    50,
+    "a",
+    "User"
+   ],
+   [
+    282,
+    98,
+    251,
+    50,
+    "d",
+    "Hard questions need room to think"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     141,
+     25
+    ]
+   ],
+   [
+    [
+     251,
+     25
+    ],
+    [
+     282,
+     25
+    ]
+   ],
+   [
+    [
+     392,
+     25
+    ],
+    [
+     423,
+     25
+    ]
+   ],
+   [
+    [
+     533,
+     25
+    ],
+    [
+     564,
+     25
+    ]
+   ],
+   [
+    [
+     337,
+     50
+    ],
+    [
+     337,
+     98
+    ]
+   ]
+  ],
+  "labels": [],
+  "how": [
+   "Say what you want: a length, a format, no repeated question.",
+   "Try a lower reasoning setting, often called effort, on easy work.",
+   "Compare cost and score together, and keep the higher setting where it pays."
+  ],
+  "code": [
+   "for effort in [\"low\", \"medium\", \"high\"]:",
+   "    runs = run(eval_set, effort, instruction=\"Answer in two sentences.\")",
+   "    print(effort, solved(runs), cost(runs) / count_solved(runs))",
+   "# choose the lowest cost per solved task, not the lowest bill"
+  ],
+  "chart": {
+   "title": "Cost of one run of a bug-sorting agent, by the answer it was asked for",
+   "labels": [
+    "One line",
+    "Two lines",
+    "A memo with six sections"
+   ],
+   "values": [
+    [
+     0.49,
+     0.57,
+     1.4
+    ]
+   ],
+   "hi": [
+    0
+   ],
+   "unit": "",
+   "pre": "$",
+   "dp": 2,
+   "max": 1.7,
+   "series": [
+    "Value"
+   ]
+  },
+  "chartsrc": "Source: Anthropic, 2026.{3} An AI vendor testing its own earlier model, three runs each.",
+  "evidence": "All three formats sorted between 78% and 85% of the bugs correctly, within normal variation. The memo cost almost three times as much and was no more often right.",
+  "stat": "$1.40 → $0.49",
+  "statText": "Cost of a run when an agent was asked for one line, not a memo. It was right about as often.",
+  "short": "Anthropic, 2026. An AI vendor testing its own earlier model.",
+  "use": [
+   "People skim the answers anyway",
+   "Another program reads the output",
+   "Easy work runs at a high reasoning setting"
+  ],
+  "avoid": [
+   "The task needs careful reasoning",
+   "You only lower the maximum length",
+   "You did not measure solved tasks"
+  ],
+  "fail": [
+   [
+    "Answers stop in the middle",
+    "A maximum length cuts, it does not shorten. Ask for less, and leave room"
+   ],
+   [
+    "Hard questions get worse",
+    "Use low effort first, and repeat only the failures at a higher one"
+   ],
+   [
+    "Short but unclear answers",
+    "Say what must stay: the number, the reason, the next step"
+   ]
+  ],
+  "calls": "Low to medium",
+  "speed": "Hours",
+  "index": "Medium",
+  "best": "Wordy answers, simple tasks",
+  "weak": "Less room to reason",
+  "notes": "Output tokens cost five times input tokens on the prices in this deck. Anthropic tested one agent with three answer formats, and the long memo cost almost three times as much without being right more often. The warning: another study found that asking for very short reasoning without examples cut a 2024 model from 90 to 66 percent on school math. Ask for short answers, not for no thinking.",
+  "n": 2,
+  "h": 150
+ },
+ {
+  "name": "Prompt caching",
+  "where": "Reuse work",
+  "tag": "Stop paying full price for the same opening text",
+  "title": "Prompt caching is the first saving to try",
+  "lead": "Most requests begin with the same instructions, tools and examples. With prompt caching, the provider keeps that opening text ready and charges far less to read it again.",
+  "nodes": [
+   [
+    0,
+    0,
+    190,
+    50,
+    "r",
+    "Opening text, the same every time"
+   ],
+   [
+    0,
+    98,
+    190,
+    50,
+    "q",
+    "This user’s question"
+   ],
+   [
+    262,
+    0,
+    160,
+    50,
+    "r",
+    "Cache, read at a fraction of the price"
+   ],
+   [
+    454,
+    49,
+    90,
+    50,
+    "m",
+    "AI model"
+   ],
+   [
+    584,
+    49,
+    90,
+    50,
+    "a",
+    "Answer"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     190,
+     25
+    ],
+    [
+     262,
+     25
+    ]
+   ],
+   [
+    [
+     422,
+     25
+    ],
+    [
+     499,
+     25
+    ],
+    [
+     499,
+     49
+    ]
+   ],
+   [
+    [
+     190,
+     123
+    ],
+    [
+     499,
+     123
+    ],
+    [
+     499,
+     99
+    ]
+   ],
+   [
+    [
+     544,
+     74
+    ],
+    [
+     584,
+     74
+    ]
+   ]
+  ],
+  "labels": [
+   [
+    262,
+    115,
+    "Paid in full every time"
+   ]
+  ],
+  "how": [
+   "Put everything that never changes first, and everything that changes last.",
+   "Turn caching on. Some providers do it automatically, others need a marker.",
+   "Watch the cached tokens in the usage report. If they are zero, something at the top is changing."
+  ],
+  "code": [
+   "prompt = [instructions, tools, examples,   # never changes: cached",
+   "          history, question]               # changes: goes last",
+   "reply = model(prompt, cache_until=examples)",
+   "log(reply.usage.cache_read_tokens)         # zero means it is not working"
+  ],
+  "chart": {
+   "title": "Bill saved by prompt caching in a research agent",
+   "labels": [
+    "GPT-5.2",
+    "Claude Sonnet 4.5",
+    "GPT-4o",
+    "Gemini 2.5 Pro"
+   ],
+   "values": [
+    [
+     79.6,
+     78.5,
+     45.9,
+     41.4
+    ]
+   ],
+   "hi": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "unit": "%",
+   "max": 100,
+   "series": [
+    "Value"
+   ]
+  },
+  "chartsrc": "Source: Lumer and others, PwC, 2026.{4} Best of three caching setups for each model, 40 sessions each.",
+  "evidence": "The saving was large for all four models, although the study’s agents were a good case: a 10,000-token opening text, sent many times in each session. Very short texts are not cached at all.{16}",
+  "stat": "41% to 80%",
+  "statText": "Bill saved in a research agent, across models from three providers",
+  "short": "Lumer and others, PwC, 2026. Best caching setup for each model.",
+  "use": [
+   "The opening text is long and stable",
+   "Requests arrive close together",
+   "Agents resend a growing conversation"
+  ],
+  "avoid": [
+   "Every prompt is different from the start",
+   "Requests are hours apart",
+   "The text is too short to cache"
+  ],
+  "fail": [
+   [
+    "Nothing is ever read from the cache",
+    "Look for a date, a name or a random order near the top"
+   ],
+   [
+    "Rare requests cost more, not less",
+    "Saving to the cache can cost extra. It pays off once the text is reused"
+   ],
+   [
+    "One edit empties the cache",
+    "Release prompt changes together, not one by one"
+   ]
+  ],
+  "calls": "High",
+  "speed": "Hours",
+  "index": "None expected",
+  "best": "Long, stable opening text; agents",
+  "weak": "Useless if the start keeps changing",
+  "notes": "This is the first thing to try, because the model still reads the same text and the answers should not get worse. On the Claude price list, reading cached text costs between 2.5 and 10 percent of the normal input price, and saving it costs 25 percent extra for the five-minute cache. The PwC study measured 41 to 80 percent lower bills in a research agent. The usual mistake is a date or user name at the very top, which makes every request look new.",
+  "n": 3,
+  "h": 150
+ },
+ {
+  "name": "Answer caching",
+  "where": "Reuse work",
+  "tag": "Give the saved answer to the same question",
+  "title": "Answer caching is free speed, with a risk of wrong matches",
+  "lead": "If a hundred people ask the same thing, pay for one answer. The easy version matches identical questions. The risky version also matches questions that look similar.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Question"
+   ],
+   [
+    141,
+    0,
+    140,
+    50,
+    "d",
+    "Seen one like it before?"
+   ],
+   [
+    423,
+    0,
+    110,
+    50,
+    "r",
+    "Saved answer"
+   ],
+   [
+    564,
+    0,
+    110,
+    50,
+    "a",
+    "User"
+   ],
+   [
+    282,
+    98,
+    110,
+    50,
+    "m",
+    "AI model"
+   ],
+   [
+    423,
+    98,
+    110,
+    50,
+    "p",
+    "Save the new answer"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     141,
+     25
+    ]
+   ],
+   [
+    [
+     281,
+     25
+    ],
+    [
+     423,
+     25
+    ]
+   ],
+   [
+    [
+     533,
+     25
+    ],
+    [
+     564,
+     25
+    ]
+   ],
+   [
+    [
+     211,
+     50
+    ],
+    [
+     211,
+     123
+    ],
+    [
+     282,
+     123
+    ]
+   ],
+   [
+    [
+     392,
+     123
+    ],
+    [
+     423,
+     123
+    ]
+   ],
+   [
+    [
+     478,
+     98
+    ],
+    [
+     478,
+     50
+    ]
+   ]
+  ],
+  "labels": [
+   [
+    338,
+    19,
+    "Yes"
+   ],
+   [
+    221,
+    115,
+    "No"
+   ]
+  ],
+  "how": [
+   "Start with identical questions, after removing spaces and capitals.",
+   "If you add similar questions, begin strict and read the matches by hand.",
+   "Give every saved answer an end date, and never share answers that contain private data."
+  ],
+  "code": [
+   "key = (customer_scope, language, normalize(question))   # who may see it",
+   "saved = cache.get(key)",
+   "if saved and not saved.expired: return saved.answer",
+   "answer = model(question); cache.put(key, answer, days=7)"
+  ],
+  "chart": {
+   "title": "Questions answered from the cache, by topic",
+   "labels": [
+    "Orders and shipping",
+    "Python basics",
+    "Network support",
+    "Shopping questions"
+   ],
+   "values": [
+    [
+     68.8,
+     67.0,
+     67.0,
+     61.6
+    ]
+   ],
+   "hi": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "unit": "%",
+   "max": 88,
+   "series": [
+    "Value"
+   ]
+  },
+  "chartsrc": "Source: Regmi and Pun, 2024.{5} Authors testing their own tool, on questions written to resemble the saved ones. Expect far fewer in real use.",
+  "evidence": "Between 2.7% and 7.5% of the reused answers did not fit the question. A later study found that one fixed limit for “similar enough” gives unpredictable errors.{6}",
+  "stat": "3% to 8%",
+  "statText": "Reused answers that did not fit the question, in a favorable test",
+  "short": "Regmi and Pun, 2024. Authors testing their own tool on generated questions.",
+  "use": [
+   "Many people ask the same things",
+   "Answers are public and change slowly",
+   "Speed matters as much as cost"
+  ],
+  "avoid": [
+   "Answers differ by person or by day",
+   "A small difference in wording matters",
+   "A wrong answer is expensive"
+  ],
+  "fail": [
+   [
+    "“Can I” matches “can’t I”",
+    "Use identical matches only, or check matches with a small model"
+   ],
+   [
+    "Someone sees another person’s data",
+    "Put the customer and their permissions in the key"
+   ],
+   [
+    "Old answers live on",
+    "Set an end date, and clear the cache when the source changes"
+   ]
+  ],
+  "calls": "Depends on repeats",
+  "speed": "Days",
+  "index": "Medium",
+  "best": "Public help pages, repeated questions",
+  "weak": "Wrong or outdated matches",
+  "notes": "This is different from prompt caching. Prompt caching reuses the reading, and the model still writes a new answer. Answer caching reuses the answer itself, so a wrong match means a wrong answer. In the study shown here, 3 to 8 percent of the reused answers did not fit, on questions written to resemble the saved ones. Measure how often your users really repeat themselves before you build it.",
+  "n": 4,
+  "h": 150
+ },
+ {
+  "name": "Smaller models",
+  "where": "Pay a lower price",
+  "tag": "Use the cheapest model that passes your evals",
+  "title": "A smaller model is only cheaper if it still solves the task",
+  "lead": "Prices within one model family can differ by a factor of 80. For many jobs the small model is good enough, but the price list cannot tell you which jobs.",
+  "nodes": [
+   [
+    0,
+    49,
+    110,
+    50,
+    "q",
+    "Your eval set"
+   ],
+   [
+    190,
+    0,
+    130,
+    34,
+    "m",
+    "Small model"
+   ],
+   [
+    190,
+    57,
+    130,
+    34,
+    "m",
+    "Middle model"
+   ],
+   [
+    190,
+    114,
+    130,
+    34,
+    "m",
+    "Large model"
+   ],
+   [
+    370,
+    49,
+    120,
+    50,
+    "d",
+    "Good enough?"
+   ],
+   [
+    554,
+    49,
+    120,
+    50,
+    "r",
+    "Cheapest one that passes"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     74
+    ],
+    [
+     150,
+     74
+    ],
+    [
+     150,
+     17
+    ],
+    [
+     190,
+     17
+    ]
+   ],
+   [
+    [
+     110,
+     74
+    ],
+    [
+     190,
+     74
+    ]
+   ],
+   [
+    [
+     110,
+     74
+    ],
+    [
+     150,
+     74
+    ],
+    [
+     150,
+     131
+    ],
+    [
+     190,
+     131
+    ]
+   ],
+   [
+    [
+     320,
+     17
+    ],
+    [
+     430,
+     17
+    ],
+    [
+     430,
+     49
+    ]
+   ],
+   [
+    [
+     320,
+     74
+    ],
+    [
+     370,
+     74
+    ]
+   ],
+   [
+    [
+     320,
+     131
+    ],
+    [
+     430,
+     131
+    ],
+    [
+     430,
+     99
+    ]
+   ],
+   [
+    [
+     490,
+     74
+    ],
+    [
+     554,
+     74
+    ]
+   ]
+  ],
+  "labels": [],
+  "how": [
+   "Decide the lowest score you can accept before you look at prices.",
+   "Run your evals on every candidate, including a large model at low effort.",
+   "Compare the cost per solved task, and add what a failure costs you."
+  ],
+  "code": [
+   "for model in candidates:",
+   "    runs = run(eval_set, model)",
+   "    failed = 1 - solved(runs)",
+   "    print(model, cost(runs) + failed * len(runs) * cost_of_a_failure)"
+  ],
+  "chart": {
+   "title": "Price of a million output tokens in one model family",
+   "labels": [
+    "Claude Fable 5.2",
+    "Claude Opus 5.6",
+    "Claude Sonnet 5.6",
+    "Claude Haiku 5.5"
+   ],
+   "values": [
+    [
+     40,
+     20,
+     10,
+     0.5
+    ]
+   ],
+   "hi": [
+    3
+   ],
+   "unit": "",
+   "pre": "$",
+   "dp": 2,
+   "max": 50,
+   "series": [
+    "Value"
+   ]
+  },
+  "chartsrc": "Source: Anthropic price list, 23 December 2026.{7} Haiku 5.5 costs five times more when a prompt is over 100,000 tokens.",
+  "evidence": "On a hard science exam, Haiku 5.5 got 85% right and Opus 5.5 got 91%, at about a twentieth of the cost per correct answer.{3} Whether six points matter is your decision, not the price list’s.",
+  "stat": "1/20 of the cost",
+  "statText": "Haiku 5.5 against Opus 5.5 per correct answer. It got 85% right, not 91%.",
+  "short": "Anthropic, 2026. An AI vendor testing its own models on GPQA Diamond.",
+  "use": [
+   "Your evals cover the task well",
+   "The work is simple and high in volume",
+   "Mistakes are cheap, or easy to catch"
+  ],
+  "avoid": [
+   "You have no evals",
+   "A failure costs more than the model",
+   "The hardest cases matter most"
+  ],
+  "fail": [
+   [
+    "The average holds, hard cases fall",
+    "Look at the score for the hardest tenth separately"
+   ],
+   [
+    "Retries eat the saving",
+    "Count every attempt in the cost of a solved task"
+   ],
+   [
+    "The new model needs another prompt",
+    "Adjust the prompt before you judge the model"
+   ]
+  ],
+  "calls": "High",
+  "speed": "Days, with evals",
+  "index": "High",
+  "best": "Simple, frequent tasks",
+  "weak": "Fails on hard cases first",
+  "notes": "Everyone tries this first, and it is the one that most needs evals. In Anthropic’s own test on a hard science exam, the small model got 85 percent right against 91, at about a twentieth of the cost per correct answer. The surprise goes the other way too: on a coding test, Opus 5.5 at low effort cost only about 7 percent more per solved task than Sonnet 5.5, although every token costs twice as much.",
+  "n": 5,
+  "h": 150
+ },
+ {
+  "name": "Routing",
+  "where": "Pay a lower price",
+  "tag": "Easy requests to a small model, hard ones to a large one",
+  "title": "Routing pays only if it beats one good model",
+  "lead": "A router looks at each request and picks a model. It promises the quality of the large model at close to the price of the small one. It does not always deliver.",
+  "nodes": [
+   [
+    0,
+    49,
+    110,
+    50,
+    "q",
+    "Request"
+   ],
+   [
+    160,
+    49,
+    120,
+    50,
+    "d",
+    "Router: easy or hard?"
+   ],
+   [
+    350,
+    0,
+    130,
+    50,
+    "r",
+    "Small model"
+   ],
+   [
+    350,
+    98,
+    130,
+    50,
+    "m",
+    "Large model"
+   ],
+   [
+    564,
+    49,
+    110,
+    50,
+    "a",
+    "Answer"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     74
+    ],
+    [
+     160,
+     74
+    ]
+   ],
+   [
+    [
+     220,
+     49
+    ],
+    [
+     220,
+     25
+    ],
+    [
+     350,
+     25
+    ]
+   ],
+   [
+    [
+     220,
+     99
+    ],
+    [
+     220,
+     123
+    ],
+    [
+     350,
+     123
+    ]
+   ],
+   [
+    [
+     480,
+     25
+    ],
+    [
+     619,
+     25
+    ],
+    [
+     619,
+     49
+    ]
+   ],
+   [
+    [
+     480,
+     123
+    ],
+    [
+     619,
+     123
+    ],
+    [
+     619,
+     99
+    ]
+   ]
+  ],
+  "labels": [
+   [
+    285,
+    19,
+    "Easy"
+   ],
+   [
+    285,
+    115,
+    "Hard"
+   ]
+  ],
+  "how": [
+   "Start with rules you can explain, such as “password questions go to the small model”.",
+   "Where results can be checked, try the small model first and repeat failures on the large one.",
+   "Compare the whole setup with one good model at the same cost."
+  ],
+  "code": [
+   "if task in SIMPLE_TASKS: return small(request)     # a rule you can explain",
+   "answer = small(request)",
+   "if passes_checks(answer): return answer            # tests, format, totals",
+   "return large(request)                              # you paid for both"
+  ],
+  "chart": {
+   "title": "Requests sent to the large model to close half the quality gap",
+   "labels": [
+    "Chat questions",
+    "General knowledge",
+    "School math"
+   ],
+   "series": [
+    "Random choice",
+    "Best router"
+   ],
+   "values": [
+    [
+     49.0,
+     50.1,
+     50.0
+    ],
+    [
+     13.4,
+     35.4,
+     33.6
+    ]
+   ],
+   "unit": "%",
+   "max": 65,
+   "hi": []
+  },
+  "chartsrc": "Source: Ong and others, RouteLLM, 2025.{8} GPT-4 and Mixtral 8x7B. Best router on each test, after extra training. Lower is cheaper.",
+  "evidence": "An independent test of ten methods was less kind. The best router matched the best single model for 31.7% less money, but several did not beat it, and one commercial router performed 24.7% worse.{9}",
+  "stat": "32% less, or worse",
+  "statText": "The best router matched the best single model for 31.7% less. Several others lost to it.",
+  "short": "Li and others, LLMRouterBench, 2026. Ten routing methods compared.",
+  "use": [
+   "Requests clearly differ in difficulty",
+   "Simple rules catch most easy ones",
+   "Results can be checked automatically"
+  ],
+  "avoid": [
+   "One small model already passes",
+   "Hard requests look easy",
+   "Traffic is too low to repay the work"
+  ],
+  "fail": [
+   [
+    "Hard requests go to the small model",
+    "Send unclear ones to the large model"
+   ],
+   [
+    "Two prompts and two sets of bugs",
+    "Test each path with its own evals"
+   ],
+   [
+    "The conversation switches model midway",
+    "Choose once per conversation. A switch also loses the prompt cache"
+   ]
+  ],
+  "calls": "Medium to high",
+  "speed": "Weeks",
+  "index": "High",
+  "best": "Mixed traffic, high volume",
+  "weak": "Hard to beat one good model",
+  "notes": "RouteLLM showed that a trained router needs far fewer calls to the large model than random choice does. LLMRouterBench then compared ten methods on the same data. The best matched the best single model for about 32 percent less, but several did not beat that simple baseline, and the commercial router they tested did 24.7 percent worse. So always compare your router with one good model.",
+  "n": 6,
+  "h": 150
+ },
+ {
+  "name": "Batching",
+  "where": "Pay a lower price",
+  "tag": "Wait longer, pay half",
+  "title": "Batching halves the price of work that can wait",
+  "lead": "Nobody is waiting for last night’s reports. Large providers charge half price for work that you hand over in bulk and collect later, on the same models.",
+  "nodes": [
+   [
+    0,
+    49,
+    110,
+    50,
+    "q",
+    "Request"
+   ],
+   [
+    160,
+    49,
+    120,
+    50,
+    "p",
+    "Is a person waiting?"
+   ],
+   [
+    350,
+    0,
+    130,
+    50,
+    "m",
+    "Now, at full price"
+   ],
+   [
+    350,
+    98,
+    130,
+    50,
+    "r",
+    "In a batch, at half price"
+   ],
+   [
+    564,
+    49,
+    110,
+    50,
+    "a",
+    "Answer"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     74
+    ],
+    [
+     160,
+     74
+    ]
+   ],
+   [
+    [
+     220,
+     49
+    ],
+    [
+     220,
+     25
+    ],
+    [
+     350,
+     25
+    ]
+   ],
+   [
+    [
+     220,
+     99
+    ],
+    [
+     220,
+     123
+    ],
+    [
+     350,
+     123
+    ]
+   ],
+   [
+    [
+     480,
+     25
+    ],
+    [
+     619,
+     25
+    ],
+    [
+     619,
+     49
+    ]
+   ],
+   [
+    [
+     480,
+     123
+    ],
+    [
+     619,
+     123
+    ],
+    [
+     619,
+     99
+    ]
+   ]
+  ],
+  "labels": [
+   [
+    285,
+    19,
+    "Yes"
+   ],
+   [
+    285,
+    115,
+    "No"
+   ]
+  ],
+  "how": [
+   "List the work with no person waiting: reports, labels, summaries, evals.",
+   "Give each request an ID, send them together, and collect the results later.",
+   "Send anything that failed or ran out of time again."
+  ],
+  "code": [
+   "jobs = [{\"id\": d.id, \"prompt\": summarize(d)} for d in tonight]",
+   "batch = provider.batches.create(jobs)      # half price, up to 24 hours",
+   "for r in wait_for(batch):                  # results come in any order",
+   "    save(r.id, r.answer) if r.ok else retry_later(r.id)"
+  ],
+  "chart": {
+   "title": "Discount by how long you are willing to wait",
+   "labels": [
+    "Up to 2 hours",
+    "Up to 8 hours",
+    "Up to 24 hours"
+   ],
+   "values": [
+    [
+     30,
+     40,
+     50
+    ]
+   ],
+   "hi": [
+    2
+   ],
+   "unit": "%",
+   "max": 64,
+   "series": [
+    "Value"
+   ]
+  },
+  "chartsrc": "Source: OpenAI price list and guides, December 2026.{10,11} The 2- and 8-hour options are a beta for some models. Anthropic also takes 50% off batches.{12}",
+  "evidence": "Anthropic says that most batches finish within an hour, but only 24 hours is the limit to plan for. Work that has not finished by then expires, and you send it again.",
+  "stat": "50% off",
+  "statText": "Batch price at OpenAI and Anthropic, for results within 24 hours",
+  "short": "OpenAI and Anthropic documentation, December 2026.",
+  "use": [
+   "Nobody is waiting for the result",
+   "The work comes in large amounts",
+   "You run evals often"
+  ],
+  "avoid": [
+   "A person or a program is waiting",
+   "Each step needs the one before it",
+   "A late result has no value"
+  ],
+  "fail": [
+   [
+    "Some results are missing",
+    "Match results by ID, and send the missing ones again"
+   ],
+   [
+    "Results arrive in another order",
+    "Never rely on position"
+   ],
+   [
+    "A morning report is late",
+    "Start early, and keep a normal request as a backup"
+   ]
+  ],
+  "calls": "50% of what can wait",
+  "speed": "Days",
+  "index": "None expected",
+  "best": "Reports, labels, evals, imports",
+  "weak": "Results can take a day",
+  "notes": "This is the simplest deal in the deck: the same model at half the price, if you can wait up to 24 hours. OpenAI also offers a 30 percent discount for 2 hours and 40 percent for 8 hours on some models, as a beta. Your own evals are an excellent first candidate. Agents that need one step before the next are a poor fit.",
+  "n": 7,
+  "h": 150
+ },
+ {
+  "name": "Fine-tuning a small model",
+  "where": "Own the model",
+  "tag": "Teach a small model one narrow task",
+  "title": "Fine-tuning suits one narrow task that you do a lot",
+  "lead": "Show a small open model many good examples of one task, and it can match a large general one on that task. You gain a cheap specialist, and a model to look after.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Examples of one task"
+   ],
+   [
+    141,
+    0,
+    110,
+    50,
+    "d",
+    "People check them"
+   ],
+   [
+    282,
+    0,
+    110,
+    50,
+    "p",
+    "Train"
+   ],
+   [
+    423,
+    0,
+    110,
+    50,
+    "r",
+    "Small model for that task"
+   ],
+   [
+    564,
+    0,
+    110,
+    50,
+    "a",
+    "Answer"
+   ],
+   [
+    423,
+    98,
+    110,
+    50,
+    "q",
+    "Requests for that task"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     141,
+     25
+    ]
+   ],
+   [
+    [
+     251,
+     25
+    ],
+    [
+     282,
+     25
+    ]
+   ],
+   [
+    [
+     392,
+     25
+    ],
+    [
+     423,
+     25
+    ]
+   ],
+   [
+    [
+     533,
+     25
+    ],
+    [
+     564,
+     25
+    ]
+   ],
+   [
+    [
+     478,
+     98
+    ],
+    [
+     478,
+     50
+    ]
+   ]
+  ],
+  "labels": [
+   [
+    150,
+    127,
+    "Everything else still goes to the large model"
+   ]
+  ],
+  "how": [
+   "Choose one task with a clear right answer and a lot of traffic.",
+   "Collect checked examples, and keep some aside that the model never sees.",
+   "Compare with a small model and a good prompt first. That is often enough."
+  ],
+  "code": [
+   "train, held_back = split(checked_examples)",
+   "small = fine_tune(open_model, train)",
+   "if score(small, held_back) >= score(large, held_back) - 1:   # points",
+   "    use(small, only_for=this_task)   # and repeat when the task changes"
+  ],
+  "chart": {
+   "title": "Average score on 31 narrow tasks",
+   "labels": [
+    "Best small model, before",
+    "GPT-3.5",
+    "GPT-4",
+    "Best small model, after"
+   ],
+   "values": [
+    [
+     0.506,
+     0.599,
+     0.661,
+     0.756
+    ]
+   ],
+   "hi": [
+    3
+   ],
+   "unit": "",
+   "dp": 2,
+   "max": 0.96,
+   "series": [
+    "Value"
+   ]
+  },
+  "chartsrc": "Source: Zhao and others, LoRA Land, 2024.{13} By Predibase, which sells fine-tuning. The best of ten small models was picked for each task. 1 is a perfect score.",
+  "evidence": "Specialists won on average, but choosing the best of ten for each task flatters them, and the large models of 2024 have since been replaced by better and cheaper ones.",
+  "stat": "0.51 → 0.76",
+  "statText": "Best small model’s average score on 31 narrow tasks. GPT-4 had 0.66.",
+  "short": "Zhao and others, 2024. By Predibase, which sells fine-tuning.",
+  "use": [
+   "One narrow task has most of the traffic",
+   "You have many checked examples",
+   "The task will look the same next year"
+  ],
+  "avoid": [
+   "A good prompt is already enough",
+   "The rules change every month",
+   "It needs facts that keep changing"
+  ],
+  "fail": [
+   [
+    "It copies mistakes in the examples",
+    "Have two people check a sample before training"
+   ],
+   [
+    "It is outdated within a year",
+    "Plan to train again, and compare with new small models"
+   ],
+   [
+    "Hosting costs more than it saves",
+    "Add hosting and people to the calculation, not only training"
+   ]
+  ],
+  "calls": "Medium, at volume",
+  "speed": "Weeks to months",
+  "index": "Medium",
+  "best": "One narrow, stable, busy task",
+  "weak": "Needs data, hosting and upkeep",
+  "notes": "Fine-tuning is for a narrow task with a lot of traffic. In LoRA Land, the best tuned small model for each task averaged 0.76 against 0.66 for GPT-4. Read it with care: Predibase sells fine-tuning, and picking the best of ten models for each task flatters the result. Before you start, try a small current model with a good prompt. Price drops may have done the work for you.",
+  "n": 8,
+  "h": 150
+ },
+ {
+  "name": "Running your own model",
+  "where": "Own the model",
+  "tag": "Replace a price per token with fixed costs",
+  "title": "Your own servers are cheap only when they are busy",
+  "lead": "You can rent or buy the machines and run an open model yourself. Then you no longer pay for each request. You pay for every hour, including the quiet ones.",
+  "nodes": [
+   [
+    270,
+    0,
+    264,
+    70,
+    "g",
+    ""
+   ],
+   [
+    0,
+    10,
+    110,
+    50,
+    "q",
+    "Requests"
+   ],
+   [
+    141,
+    10,
+    110,
+    50,
+    "p",
+    "Queue"
+   ],
+   [
+    282,
+    10,
+    110,
+    50,
+    "r",
+    "Busy hours: cheap"
+   ],
+   [
+    412,
+    10,
+    110,
+    50,
+    "d",
+    "Quiet hours: costly"
+   ],
+   [
+    564,
+    10,
+    110,
+    50,
+    "a",
+    "Answer"
+   ],
+   [
+    270,
+    98,
+    264,
+    50,
+    "p",
+    "Also yours: people, spare machines, updates, security"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     35
+    ],
+    [
+     141,
+     35
+    ]
+   ],
+   [
+    [
+     251,
+     35
+    ],
+    [
+     270,
+     35
+    ]
+   ],
+   [
+    [
+     534,
+     35
+    ],
+    [
+     564,
+     35
+    ]
+   ],
+   [
+    [
+     402,
+     98
+    ],
+    [
+     402,
+     70
+    ]
+   ]
+  ],
+  "labels": [],
+  "how": [
+   "Check quality first. An open model that fails your evals is not cheaper.",
+   "Measure your traffic for each hour, not for each month.",
+   "Add machines, spares and people, then divide by the tasks you solve."
+  ],
+  "code": [
+   "monthly = servers * hourly_price * 730 + people_hours * hourly_wage",
+   "break_even = monthly / api_cost_per_request",
+   "if requests_per_month > 2 * break_even:   # leave room for quiet months",
+   "    run_a_trial(open_model, real_traffic)"
+  ],
+  "chart": {
+   "title": "Cost of a million output tokens on one rented GPU, by traffic",
+   "labels": [
+    "1 request a second",
+    "5 requests a second",
+    "10 requests a second",
+    "Fully busy"
+   ],
+   "values": [
+    [
+     7.6,
+     1.54,
+     0.79,
+     0.31
+    ]
+   ],
+   "hi": [
+    3
+   ],
+   "unit": "",
+   "pre": "$",
+   "dp": 2,
+   "max": 9.6,
+   "series": [
+    "Value"
+   ]
+  },
+  "chartsrc": "Source: Patil, 2026.{14} Llama 3.1 8B on one H100 at $6.98 an hour. A preprint by one author.",
+  "evidence": "The machine costs the same whether it works or waits. Another study estimates that buying hardware pays back in about 0.3 to 3 months for small models and 6.5 to 69 months for large ones, without counting staff.{15}",
+  "stat": "24 times",
+  "statText": "How much more each token cost at 1 request a second than on a fully busy GPU",
+  "short": "Patil, 2026. Llama 3.1 8B on one H100. A preprint by one author.",
+  "use": [
+   "Traffic is high and steady, day and night",
+   "Data must stay on your own machines",
+   "You have people who run servers already"
+  ],
+  "avoid": [
+   "Traffic comes in peaks",
+   "Cost is the only reason",
+   "Nobody can fix it on a Sunday"
+  ],
+  "fail": [
+   [
+    "The machines are idle at night",
+    "Move batch work there, or keep the provider for peaks"
+   ],
+   [
+    "Staff time is left out",
+    "Count the hours for updates, security and being on call"
+   ],
+   [
+    "Providers lower their prices",
+    "Compare again every few months, and avoid long contracts"
+   ]
+  ],
+  "calls": "High, if busy",
+  "speed": "Months",
+  "index": "High",
+  "best": "Steady, heavy or private work",
+  "weak": "You pay for idle hours",
+  "notes": "The question is not whether a GPU is cheaper than an API. It is how many hours a day your GPU would be busy. In this test, the same model on the same machine cost 24 times more for each token at one request a second than at full load. Good reasons to run your own model include privacy and control. If the only reason is cost, compare it with a small hosted model first.",
+  "n": 9,
+  "h": 150
+ }
+]
